@@ -5,6 +5,18 @@ This file records user-facing changes identified by comparing version tags in th
 Entries are based on repository contents and tagged commits. Older versions for which
 a reliable tag-to-tag change history was not available are not reconstructed here.
 
+## Unreleased (fork)
+
+### Fixed
+- Restored the 5-minute wait between retries of Spectronaut tasks. `retryDelay` is not a Nextflow
+  directive (ignored with a warning), so failed tasks were retried immediately; the delay is now applied
+  in `errorStrategy`. A task that starts just after another Spectronaut session ends can fail with
+  `No valid session token available!` and needs the wait to succeed on retry.
+
+### Changed
+- Reduced `maxRetries` for Spectronaut tasks from 50 to 4. With a 5-minute wait before each retry,
+  a task that keeps failing now stops the run after about 25 minutes instead of more than 4 hours.
+
 ## [v2.9.3](https://github.com/BenCollinsLab/Spectronaut-nf/releases/tag/v2.9.3)
 
 ### Changed
