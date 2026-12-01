@@ -7,13 +7,40 @@ a reliable tag-to-tag change history was not available are not reconstructed her
 
 ## Unreleased (fork)
 
+### Added
+- `STAGE1_PSAR_DIR`: starts the pipeline at `GENERATE_QSP` from existing Pulsar stage-1 `.psar` files instead
+  of running `PULSAR_1_LIB`. The folder holds one `<run>.psar` per raw file, named after it; each raw file in
+  `rawfile_dir` is paired with its `.psar`, so pointing `rawfile_dir` at a subset of runs (for example one
+  experimental arm, as hard links) searches only that subset. A missing or empty `.psar` stops the run
+  before any task starts. Unset (the default), every stage runs as before.
+- `EXPECTED_RUNS`: the number of runs the experiment must use. When set, the run stops (`RUN_COUNT_MISMATCH`)
+  if the raw files or condition-setup rows at launch, the files given to `GENERATE_QSP`, `COMBINE_PSAR` or
+  `MERGE_SNE`, or the runs those steps report using ("Number of Raw Files" in the result summary, rows in
+  `RunIdentifications.tsv`) differ from it. Spectronaut can use fewer runs than it is given without a
+  warning. Unset (the default), each step only prints its counts (`RUN COUNT ...`) in its task log
+  (`bin/check_run_count.sh`).
+- `RUN_COUNT_ACTION`: what an `EXPECTED_RUNS` mismatch does. `stop` (the default) ends the run with
+  `RUN_COUNT_MISMATCH`; `warn` logs `RUN_COUNT_WARNING` and continues, for datasets where Spectronaut is known
+  to leave runs out of `GENERATE_QSP` or `COMBINE_PSAR`.
+- `tests/demo_liver/`: a test of `STAGE1_PSAR_DIR` and `EXPECTED_RUNS` on two demo liver runs, with a dry
+  mode that needs no Spectronaut or licence (`tests/demo_liver/run_test.sh --dry`).
+
 ### Fixed
+- Fixed the experiment-wide library counting every raw file twice. Pulsar stages 1 and 3 published their
+  `.psar` files to the same `intermediates/libs/` folder, and `COMBINE_PSAR` read that whole folder, so it
+  combined the stage-1 and stage-3 archives (6 for 3 raw files). `GENERATE_QSP` now reads only the stage-1
+  `.psar` files and `COMBINE_PSAR` only the stage-3 files passed to it, each staged into its task's work
+  directory instead of read from the shared publish folder. This also removes a race in which a step could
+  start before the previous step's files had finished copying to that folder.
 - Restored the 5-minute wait between retries of Spectronaut tasks. `retryDelay` is not a Nextflow
   directive (ignored with a warning), so failed tasks were retried immediately; the delay is now applied
   in `errorStrategy`. A task that starts just after another Spectronaut session ends can fail with
   `No valid session token available!` and needs the wait to succeed on retry.
 
 ### Changed
+- Stage-1 and stage-3 `.psar` files are now published to `intermediates/libs/stage1/` and
+  `intermediates/libs/stage3/`. In batch mode both stages name their files by task number (`1.psar`, …), so
+  stage-3 files previously overwrote the stage-1 files.
 - Reduced `maxRetries` for Spectronaut tasks from 50 to 4. With a 5-minute wait before each retry,
   a task that keeps failing now stops the run after about 25 minutes instead of more than 4 hours.
 
