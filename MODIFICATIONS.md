@@ -21,6 +21,7 @@ List changes with:
 | Commit | Files | What and why |
 |--------|-------|--------------|
 | 37ffc94 | nextflow.config, CHANGELOG.md | Apply the 5-minute retry wait in `errorStrategy` (`retryDelay` is not a Nextflow directive) and reduce `maxRetries` to 4. The per-file Pulsar stage 1 `file()` fix was dropped; v2.9.3 fixes it upstream by declaring `path rawfile`. |
+| 5d9628b | main.nf, nextflow.config, bin/check_run_count.sh, modules/SN_pulsarStages.nf, modules/combine_psar.nf, modules/merge_sne.nf, tests/demo_liver/, CHANGELOG.md | Add `STAGE1_PSAR_DIR` to start at `GENERATE_QSP` from existing stage-1 `.psar` files; stop `COMBINE_PSAR` counting every run twice (it read stage-1 and stage-3 archives from one shared folder) and publish the two stages to separate subfolders; add `EXPECTED_RUNS` run-count checks at launch and in `GENERATE_QSP`, `COMBINE_PSAR` and `MERGE_SNE`, with `RUN_COUNT_ACTION` `stop` or `warn` (Spectronaut can use fewer runs than it is given without a warning); add a demo liver test (dry and real modes). |
 
 ## Analysis runs
 
