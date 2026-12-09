@@ -4,7 +4,7 @@ This is a fork of https://github.com/BenCollinsLab/Spectronaut-nf
 (remote `upstream`). `main` mirrors upstream; all modifications live on `ellaine/dev`.
 Nothing here is intended to be contributed back.
 
-**Current upstream base:** `6196952` (`v2.9.0-4-g6196952`, 4 commits after v2.9.0).
+**Current upstream base:** `0264330` (`v2.9.3`).
 Update this line whenever upstream is merged into `ellaine/dev`. Check it with:
 
     git describe --tags $(git merge-base ellaine/dev upstream/main)
@@ -20,7 +20,7 @@ List changes with:
 
 | Commit | Files | What and why |
 |--------|-------|--------------|
-| a0991a8 | modules/SN_pulsarStages.nf, nextflow.config, CHANGELOG.md | Fix per-file Pulsar stage 1 (wrap path in `file()`) and adjust `retryDelay`. |
+| 37ffc94 | nextflow.config, CHANGELOG.md | Apply the 5-minute retry wait in `errorStrategy` (`retryDelay` is not a Nextflow directive) and reduce `maxRetries` to 4. The per-file Pulsar stage 1 `file()` fix was dropped; v2.9.3 fixes it upstream by declaring `path rawfile`. |
 
 ## Analysis runs
 
